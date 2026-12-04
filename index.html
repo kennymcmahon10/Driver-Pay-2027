@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Driver Pay Gap Assessment</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  :root{
+    --ground:#f6f4ef;
+    --surface:#ffffff;
+    --surface-2:#efece3;
+    --ink:#20262c;
+    --muted:#5e6773;
+    --accent:#2c5f8a;
+    --accent-ink:#17344a;
+    --accent-soft:#e4edf4;
+    --line:#dcd5c7;
+    --netnew:#a8291f;
+    --netnew-soft:#fbeae7;
+    --netnew-line:#e3b9b2;
+    --shared:#1f7a52;
+    --shared-soft:#e7f3ec;
+    --shared-line:#bcdfcc;
+    --caution:#9a6a16;
+    --caution-soft:#faf0dd;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#14181c;
+      --surface:#1b2126;
+      --surface-2:#20272d;
+      --ink:#e9e6de;
+      --muted:#9aa3ac;
+      --accent:#7cb0dd;
+      --accent-ink:#cfe4f5;
+      --accent-soft:#1e2e3a;
+      --line:#333b42;
+      --netnew:#ff8a7a;
+      --netnew-soft:#3a211d;
+      --netnew-line:#5c322b;
+      --shared:#6cd3a3;
+      --shared-soft:#17291f;
+      --shared-line:#2c4636;
+      --caution:#e3b256;
+      --caution-soft:#332a16;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#14181c;
+    --surface:#1b2126;
+    --surface-2:#20272d;
+    --ink:#e9e6de;
+    --muted:#9aa3ac;
+    --accent:#7cb0dd;
+    --accent-ink:#cfe4f5;
+    --accent-soft:#1e2e3a;
+    --line:#333b42;
+    --netnew:#ff8a7a;
+    --netnew-soft:#3a211d;
+    --netnew-line:#5c322b;
+    --shared:#6cd3a3;
+    --shared-soft:#17291f;
+    --shared-line:#2c4636;
+    --caution:#e3b256;
+    --caution-soft:#332a16;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--ground);
+    color:var(--ink);
+    font-family:"Source Sans 3", system-ui, sans-serif;
+    font-size:16px;
+    line-height:1.55;
+  }
+  h1,h2,h3,h4{
+    font-family:"Archivo", system-ui, sans-serif;
+    text-wrap:balance;
+    color:var(--ink);
+    margin:0;
+  }
+  code, .mono{ font-family:"IBM Plex Mono", monospace; }
+  .wrap{ max-width:980px; margin:0 auto; padding:0 24px 96px; }
+  a{ color:var(--accent); }
+
+  /* ---- Top nav ---- */
+  nav.toc{
+    position:sticky; top:0; z-index:20;
+    background:color-mix(in srgb, var(--ground) 88%, transparent);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.toc .inner{
+    max-width:980px; margin:0 auto; padding:10px 24px;
+    display:flex; gap:18px; overflow-x:auto; white-space:nowrap;
+  }
+  nav.toc a{
+    font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--muted); text-decoration:none; padding:4px 2px; border-bottom:2px solid transparent;
+  }
+  nav.toc a:hover{ color:var(--accent); border-color:var(--accent); }
+
+  /* ---- Header ---- */
+  header.hero{
+    padding:56px 24px 36px;
+    border-bottom:1px solid var(--line);
+  }
+  header.hero .inner{ max-width:980px; margin:0 auto; }
+  .kicker{
+    font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.09em;
+    color:var(--accent); margin-bottom:14px;
+  }
+  h1.title{ font-size:40px; font-weight:800; letter-spacing:-.01em; max-width:14ch; }
+  .dek{ margin-top:14px; max-width:62ch; color:var(--muted); font-size:17px; }
+  .meta-row{ margin-top:28px; display:flex; flex-wrap:wrap; gap:28px; }
+  .meta-item .label{ font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600; }
+  .meta-item .value{ font-size:15px; font-weight:600; margin-top:3px; }
+
+  /* ---- Sections ---- */
+  section{ padding:52px 0; border-bottom:1px solid var(--line); }
+  section:last-of-type{ border-bottom:none; }
+  .section-head{ margin-bottom:26px; }
+  .section-head .kicker{ margin-bottom:8px; }
+  .section-head h2{ font-size:27px; font-weight:800; }
+  .section-intro{ color:var(--muted); max-width:68ch; margin-top:10px; font-size:15.5px; }
+
+  /* ---- Stat tiles ---- */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .stat{ background:var(--surface); padding:20px 18px; }
+  .stat .n{ font-family:"Archivo"; font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .stat .n.red{ color:var(--netnew); }
+  .stat .n.green{ color:var(--shared); }
+  .stat .l{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+  @media (max-width:700px){ .stats{ grid-template-columns:1fr 1fr; } }
+
+  /* ---- Study cards ---- */
+  .studies{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:700px){ .studies{ grid-template-columns:1fr; } }
+  .study-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:22px; }
+  .study-card .who{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); }
+  .study-card h3{ font-size:20px; margin-top:6px; }
+  .study-card .scope{ margin-top:12px; font-size:14px; color:var(--muted); }
+  .study-card dl{ margin-top:14px; display:grid; grid-template-columns:auto 1fr; gap:6px 12px; font-size:13.5px; }
+  .study-card dt{ color:var(--muted); }
+  .study-card dd{ margin:0; font-weight:600; }
+  .caveat{ margin-top:14px; font-size:12.5px; background:var(--caution-soft); color:var(--caution); border-radius:6px; padding:8px 10px; }
+
+  /* ---- Comparison table ---- */
+  .tblwrap{ overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+  table{ border-collapse:collapse; width:100%; min-width:640px; font-size:14.5px; background:var(--surface); }
+  th, td{ text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th{ background:var(--surface-2); font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; }
+  tr:last-child td{ border-bottom:none; }
+  td.dim{ font-weight:700; white-space:nowrap; }
+  .chip{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:99px; }
+  .chip.shared{ background:var(--shared-soft); color:var(--shared); border:1px solid var(--shared-line); }
+  .chip.netnew{ background:var(--netnew-soft); color:var(--netnew); border:1px solid var(--netnew-line); }
+  .chip::before{ content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+  /* ---- Net-new cards ---- */
+  .netnew-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px; }
+  @media (max-width:760px){ .netnew-grid{ grid-template-columns:1fr; } }
+  .nn-col .nn-head{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .nn-head .tag{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--netnew); }
+  .nn-card{
+    background:var(--netnew-soft); border:1px solid var(--netnew-line); border-left:4px solid var(--netnew);
+    border-radius:8px; padding:13px 15px; margin-bottom:10px; color:var(--ink);
+  }
+  .nn-card .t{ font-weight:700; font-size:14.5px; color:var(--netnew); }
+  .nn-card p{ margin:5px 0 0; font-size:13.8px; color:var(--ink); }
+
+  .shared-list{ margin-top:16px; display:flex; flex-direction:column; gap:10px; }
+  .shared-item{
+    background:var(--shared-soft); border:1px solid var(--shared-line); border-left:4px solid var(--shared);
+    border-radius:8px; padding:13px 15px;
+  }
+  .shared-item .t{ font-weight:700; font-size:14.5px; color:var(--shared); }
+  .shared-item p{ margin:5px 0 0; font-size:13.8px; }
+
+  .caution-box{
+    background:var(--caution-soft); border:1px solid var(--line); border-left:4px solid var(--caution);
+    border-radius:8px; padding:14px 16px; margin-top:16px; font-size:14px;
+  }
+  .caution-box .t{ font-weight:700; color:var(--caution); font-size:13px; text-transform:uppercase; letter-spacing:.05em; }
+
+  .legend{ display:flex; gap:18px; flex-wrap:wrap; margin-top:4px; }
+  .legend span{ font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .legend i{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+
+  footer{ padding:40px 0 10px; }
+  footer h4{ font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:10px; }
+  footer ul{ margin:0; padding-left:18px; font-size:13.5px; color:var(--muted); display:flex; flex-direction:column; gap:7px; }
+  footer p.note{ color:var(--muted); font-size:12.5px; margin-top:22px; }
+</style>
+</head>
+<body>
+
+<nav class="toc">
+  <div class="inner">
+    <a href="#overview">Overview</a>
+    <a href="#sources">The Two Studies</a>
+    <a href="#pay-models">Pay Models &amp; Codes</a>
+    <a href="#delay-codes">Delay &amp; Activity Codes</a>
+    <a href="#trip-sheet">Trip Sheet Design</a>
+    <a href="#eld">ELD Workflow</a>
+    <a href="#systems">Systems &amp; Payroll Handoff</a>
+    <a href="#sites">Site Coverage</a>
+    <a href="#limitations">Limitations</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <div class="kicker">Gap Assessment · Prepared for Howard Wong</div>
+    <h1 class="title">Driver Pay &amp; Trip Sheet Research — Redundancy &amp; Gap Assessment</h1>
+    <p class="dek">A side-by-side read of two independent DC research efforts — Howard Wong's Trip Sheet Standardization programme and Alicia Maxey's Driver Pay Discovery study — to show where their findings overlap, where they diverge, and what's net-new on either side.</p>
+    <div class="meta-row">
+      <div class="meta-item"><div class="label">Study A</div><div class="value">Trip Sheet Standardization — H. Wong</div></div>
+      <div class="meta-item"><div class="label">Study B</div><div class="value">Driver Pay Discovery Q3 2026 — A. Maxey</div></div>
+      <div class="meta-item"><div class="label">Source</div><div class="value">Dovetail + Mural</div></div>
+      <div class="meta-item"><div class="label">Prepared</div><div class="value">December 4, 2026</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section id="overview">
+    <div class="section-head">
+      <div class="kicker">01 · Overview</div>
+      <h2>Two studies, one driver-pay problem, different lenses</h2>
+      <p class="section-intro">Wong's study builds a standardized trip-sheet code taxonomy from 20+ site walkthroughs. Maxey's study maps the driver-pay journey end-to-end, from dispatch through payroll payout. They overlap heavily on <em>why pay is inconsistent</em>, and diverge on <em>what happens after Prospero</em> — which is exactly where the net-new findings cluster.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n green">6</div><div class="l">Shared / redundant themes</div></div>
+      <div class="stat"><div class="n red">8</div><div class="l">Net-new in Maxey, absent from Wong</div></div>
+      <div class="stat"><div class="n red">6</div><div class="l">Net-new in Wong, absent from Maxey</div></div>
+      <div class="stat"><div class="n">5</div><div class="l">Sites documented in both studies</div></div>
+    </div>
+    <div class="legend" style="margin-top:18px;">
+      <span><i style="background:var(--shared)"></i> Shared finding — both studies independently confirm it</span>
+      <span><i style="background:var(--netnew)"></i> Net-new — found in only one study</span>
+      <span><i style="background:var(--caution)"></i> Caution — conflicting or unverifiable evidence</span>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="section-head">
+      <div class="kicker">02 · The Two Studies</div>
+      <h2>Scope at a glance</h2>
+    </div>
+    <div class="studies">
+      <div class="study-card">
+        <div class="who">Study A</div>
+        <h3>Trip Sheet Standardization</h3>
+        <p class="scope">Code-level standardization effort: compresses 200+ site-local delay/activity codes into a &lt;50-code enterprise taxonomy (7 activities + 14 delay codes), with a 3-state ELD migration model and an L1/L2/L3 governance hierarchy.</p>
+        <dl>
+          <dt>Owner</dt><dd>Howard Wong, KTD Sr. Product Designer</dd>
+          <dt>Docs</dt><dd>86 Dovetail docs</dd>
+          <dt>Method</dt><dd>20+ site walkthroughs, 13 sites</dd>
+          <dt>Depth</dt><dd>Code-by-code, rate-by-rate</dd>
+        </dl>
+      </div>
+      <div class="study-card">
+        <div class="who">Study B</div>
+        <h3>Driver Pay Discovery Q3 2026</h3>
+        <p class="scope">Journey-level discovery: traces the driver-pay process from pre-trip through payout, across W2, 3PL and 3PO populations, surfacing systems, handoffs and pain points outside the trip sheet itself.</p>
+        <dl>
+          <dt>Owner</dt><dd>Alicia Maxey</dd>
+          <dt>Docs</dt><dd>34 Dovetail data items + Mural board</dd>
+          <dt>Method</dt><dd>~13 interviews, JTBD process maps</dd>
+          <dt>Depth</dt><dd>End-to-end, systems &amp; people</dd>
+        </dl>
+        <div class="caveat">⚠ Dovetail's project metadata lists the author as "McMahon, Kenneth M," not Alicia Maxey. This mapping was confirmed by the requester, not verified in Dovetail itself — worth a quick sanity check with Alicia before this is circulated further.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pay-models">
+    <div class="section-head">
+      <div class="kicker">03 · Driver Pay Models</div>
+      <h2>Pay Model Structure</h2>
+      <p class="section-intro">Both studies independently discovered that there is no single Kroger driver pay model — but Wong's study resolves that variance to a precise structural taxonomy, while Maxey's resolves it to a simpler systems-journey view. They're describing the same underlying variance at two different altitudes.</p>
+    </div>
+    <div class="tblwrap">
+      <table>
+        <tr><th>Dimension</th><th>Study A — Wong</th><th>Study B — Maxey</th><th>Read</th></tr>
+        <tr>
+          <td class="dim">Pay-type variance</td>
+          <td>9 formal pay-model archetypes across 13 sites (Pure Hourly, Distance-Gated Dual-Track, Mileage + Occurrence Credits, Fixed-Dollar Event Pay, etc.)</td>
+          <td>3 current-state JTBD pathways: Prospero-calculated / non-Prospero hourly (local) / non-Prospero mileage+hourly (long-haul)</td>
+          <td><span class="chip shared">Shared</span> Maxey's 3 pathways are a coarser read of the same split Wong formalizes into 9 archetypes</td>
+        </tr>
+        <tr>
+          <td class="dim">Prospero reliability</td>
+          <td>Clackamas and Indianapolis confirmed non-Prospero-pay sites; Prospero fields (pallets, inspections, store returns) have no operational relevance at Clackamas</td>
+          <td>Only Ralphs DC reports 100% in-cab device functionality; most sites log arrival/delay manually; Ruler Foods (Div #90) is MyTime-only, no Prospero</td>
+          <td><span class="chip shared">Shared</span> Independent confirmation that Prospero coverage is partial and site-dependent</td>
+        </tr>
+        <tr>
+          <td class="dim">Driver/carrier classification</td>
+          <td>W2/KDL vs. 3PL vs. 3PO tracked as a pay-archetype input (e.g., CA Ralphs tiers, Indianapolis TransService)</td>
+          <td>Same three classifications, tied to named carriers per site (Transervice, JB Hunt, DNL, US Express, Quickway)</td>
+          <td><span class="chip shared">Shared</span> Same taxonomy; Maxey adds the carrier names Wong's study doesn't need for code design</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="netnew-grid">
+      <div class="nn-col">
+        <div class="nn-head"><span class="tag">Net-new in Maxey</span></div>
+        <div class="nn-card"><div class="t">Carrier coordination burden</div><p>Single sites juggle 3–4 carriers at once (e.g., Indianapolis: Transervice, Quickway, US Express) — a vendor-management pain point Wong's code-centric study doesn't touch.</p></div>
+        <div class="nn-card"><div class="t">Named payroll-processing roles</div><p>Site-by-site payroll contact directory (Transervice GMs, Finance Support, named Fin Analysts) — Wong's study never names who keys the pay data in.</p></div>
+      </div>
+      <div class="nn-col">
+        <div class="nn-head"><span class="tag">Net-new in Wong</span></div>
+        <div class="nn-card"><div class="t">9-archetype structural model</div><p>A full primary-driver / activity-mechanism / delay-treatment classification with boundary-case analysis — far more granular than anything in Maxey's journey map.</p></div>
+        <div class="nn-card"><div class="t">Rate-level conflict log</div><p>Per-site "Open Items" tracking conflicting rates, double-pay risks and unresolved roles (e.g., Atlanta's PP auto-deduction: 15 min/event vs. flat 30 min) — no equivalent precision exists in Maxey's study.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="delay-codes">
+    <div class="section-head">
+      <div class="kicker">04 · Delay &amp; Activity Codes</div>
+      <h2>Code Standardization</h2>
+      <p class="section-intro">This is Wong's deepest territory and Maxey's thinnest — her study documents the <em>pain</em> of inconsistent coding without attempting a code-level taxonomy.</p>
+    </div>
+    <div class="shared-list">
+      <div class="shared-item"><div class="t">Shared — coding inconsistency is costly, from two angles</div><p>Wong's Cross-Site Code Matrix documents dozens of label collisions and double-pay risks at the <em>code</em> level (e.g., UT/UV meaning different things at different sites; UL carries five distinct meanings across the network). Maxey's carrier interviews (Sally Crockett, Indianapolis; Mike Stewart, Ruler Foods) document the same root problem at the <em>invoice</em> level — duplicate invoicing from carrier call-offs and reconciliation disputes. Same failure mode, surfaced in two different workflows.</p></div>
+      <div class="shared-item"><div class="t">Shared — manual translation layer is a known liability</div><p>Wong's Design Principle 5 explicitly marks the "driver records / dispatcher enters" step as transitional and slated for elimination. Maxey's interviews independently surface the same manual-entry risk: HR manually calculating payout for non-Prospero sites, and dispatcher/driver miscoding feeding downstream invoice errors.</p></div>
+    </div>
+    <div class="netnew-grid">
+      <div class="nn-col">
+        <div class="nn-head"><span class="tag">Net-new in Wong</span></div>
+        <div class="nn-card"><div class="t">Full 13-site code matrix</div><p>Every delay and activity code across 13 sites, mapped to a common function, with footnoted collisions and consolidation notes — the single most load-bearing artifact for any standardization decision, and it has no counterpart in Maxey's study.</p></div>
+        <div class="nn-card"><div class="t">L1 / L2 / L3 governance hierarchy</div><p>A formal model for driver-facing codes, system-resolved sub-codes, and contractual rule layers, plus a "gap register" process for flagging unmatched events. Maxey's study has no code-governance concept at all.</p></div>
+      </div>
+      <div class="nn-col">
+        <div class="nn-head"><span class="tag">Net-new in Maxey</span></div>
+        <div class="nn-card"><div class="t">Invoice-side consequences of bad coding</div><p>Specific downstream effects of coding/data errors — duplicate carrier invoices, late invoices, union grievances tied to pay disputes — that never surface in Wong's trip-sheet-scoped interviews.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="trip-sheet">
+    <div class="section-head">
+      <div class="kicker">05 · Trip Sheet Design</div>
+      <h2>Form &amp; Capture Design</h2>
+      <p class="section-intro">This theme is almost entirely one-sided.</p>
+    </div>
+    <div class="caution-box">
+      <div class="t">One-sided coverage</div>
+      No form-design or capture-instrument findings appear in Maxey's study — her scope stops at the pay/journey level and doesn't address how data is physically captured. Everything below is net-new to Wong's study with nothing to reconcile against.
+    </div>
+    <div class="netnew-grid" style="grid-template-columns:1fr;">
+      <div class="nn-col">
+        <div class="nn-head"><span class="tag">Net-new in Wong</span></div>
+        <div class="nn-card"><div class="t">Standardized form concepts (Std C/D/S, Rev 14)</div><p>In-progress standardized trip sheet form variants, plus site-specific "Trip Sheet Design Punch Lists" (Clackamas, Layton, Houston) — none of this appears anywhere in Maxey's data.</p></div>
+        <div class="nn-card"><div class="t">Design Principle: paper is transitional</div><p>Explicit design principle that the standardized paper form is a migration bridge, not an end state, with every field required to have a mapped digital (ELD) equivalent.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="eld">
+    <div class="section-head">
+      <div class="kicker">06 · ELD Workflow</div>
+      <h2>Electronic Logging &amp; Classification</h2>
+    </div>
+    <div class="tblwrap">
+      <table>
+        <tr><th>Dimension</th><th>Study A — Wong</th><th>Study B — Maxey</th><th>Read</th></tr>
+        <tr>
+          <td class="dim">Target-state vision</td>
+          <td>Fully articulated 3-state migration model: Paper/Human Coding → Structured ELD/TMS-Contextual Coding → Natural-Language AI-Augmented Classification</td>
+          <td>Not addressed — her study documents the ELD/Prospero <em>integration status</em> per site (manual vs. automatic vs. live route-data transfer), not a target future state</td>
+          <td><span class="chip netnew">Net-new in Wong</span> Maxey's "Prospero Configuration for 3PL Driver Pay" map is a useful current-state companion but has no future-state counterpart</td>
+        </tr>
+        <tr>
+          <td class="dim">Rollout maturity</td>
+          <td>Not tracked — Wong's study is code/design-focused, not a rollout tracker</td>
+          <td>Per-site progress map through the Dispatch → ELD integration → Pay calc → ADP file pipeline (e.g., Atlanta is furthest along; Puyallup stalls at Dispatch)</td>
+          <td><span class="chip netnew">Net-new in Maxey</span> This progress map is exactly the kind of input Wong's 3-state model needs to sequence rollout by site</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="systems">
+    <div class="section-head">
+      <div class="kicker">07 · Systems &amp; Payroll Handoff</div>
+      <h2>What Happens After Prospero</h2>
+      <p class="section-intro">The clearest asymmetry in the two studies: Wong's scope ends at the TMS/trip-sheet boundary; Maxey's picks up exactly there and follows the data into payroll.</p>
+    </div>
+    <div class="netnew-grid">
+      <div class="nn-col">
+        <div class="nn-head"><span class="tag">Net-new in Maxey — likely highest priority for Wong to absorb</span></div>
+        <div class="nn-card"><div class="t">End-to-end payroll handoff chain</div><p>Dispatch → Accounting/Payroll (pay summary, vacation entries, journal entries) → ETL export file → Accounting system; for 3PO drivers, the file instead routes to the carrier's own corporate payroll. None of this downstream chain appears in Wong's study.</p></div>
+        <div class="nn-card"><div class="t">Coupa / iPayables invoice workflow</div><p>Carrier invoice submission and approval system, named as a distinct tool from Prospero — not referenced anywhere in Wong's docs.</p></div>
+        <div class="nn-card"><div class="t">Dodeca financial reporting</div><p>Named downstream financial-reporting system with no mention in Wong's trip-sheet-scoped research.</p></div>
+        <div class="nn-card"><div class="t">KASH HR incentive payout group</div><p>The named downstream recipient of Prospero-calculated pay data — a handoff point Wong's study doesn't trace past the TMS.</p></div>
+      </div>
+      <div class="nn-col">
+        <div class="nn-head" style="justify-content:flex-start;"><span class="tag" style="color:var(--muted)">Shared system, different angle</span></div>
+        <div class="shared-item" style="margin-bottom:0;"><div class="t">Prospero as the shared center of gravity</div><p>Both studies treat Prospero as the pivotal system — Wong from a configuration/code-accuracy angle, Maxey from a data-flow/handoff angle. Neither study alone gives the full Prospero picture; together they do.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sites">
+    <div class="section-head">
+      <div class="kicker">08 · Site Coverage</div>
+      <h2>Where the Two Studies Physically Overlap</h2>
+      <p class="section-intro">Roughly 5 of 13+ sites are documented in both studies — useful for cross-validating findings at those specific locations.</p>
+    </div>
+    <div class="tblwrap">
+      <table>
+        <tr><th>Site</th><th>In Wong's study</th><th>In Maxey's study</th></tr>
+        <tr><td class="dim mono">Indianapolis (#440)</td><td>Full code walkthrough + pay model, Rev 3</td><td>Interview (Sally Crockett), carrier/payroll contacts</td></tr>
+        <tr><td class="dim mono">Louisville (#424)</td><td>Full code walkthrough + pay model, Rev 4</td><td>Payroll contact (N. Gibson, Transervice)</td></tr>
+        <tr><td class="dim mono">Atlanta (#411)</td><td>Full code walkthrough + pay model, Rev 3</td><td>Payroll/finance contact; ELD integration furthest along</td></tr>
+        <tr><td class="dim mono">Memphis (#425)</td><td>Full code walkthrough + pay model, Rev 4</td><td>Payroll contact (Karen Gammon)</td></tr>
+        <tr><td class="dim mono">Compton / Paramount (CA Ralphs)</td><td>Full code walkthrough + pay model, Rev 6</td><td>Payroll contact (Lisa Wood)</td></tr>
+        <tr><td class="dim mono">Layton, Clackamas, Oconomowoc, Denver, Dallas, Houston, Riverside</td><td>Full code walkthrough + pay model</td><td>Not referenced in reviewed data</td></tr>
+        <tr><td class="dim mono">Puyallup, Mid-Atlantic, Ruler Foods (#90)</td><td>Not referenced</td><td>Interviewed directly</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="limitations">
+    <div class="section-head">
+      <div class="kicker">09 · Methodology &amp; Limitations</div>
+      <h2>How this was built — and where it's incomplete</h2>
+    </div>
+    <ul style="margin:0; padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:14.5px; color:var(--muted);">
+      <li><strong style="color:var(--ink)">Dovetail:</strong> Wong's study read in full depth — project overview, Cross-Site Code Matrix, Design Principles Rev 2, Pay Model Archetype Rev 3, and Pay Model Names by Site Rev 4. Maxey's study read via its core journey/JTBD docs and 4 of ~13 interview transcripts; the remaining ~9 interviews and several CBA reference documents were not individually read and could contain additional net-new detail.</li>
+      <li><strong style="color:var(--ink)">Mural:</strong> Located and opened Alicia Maxey's "Driver Pay JTBD process maps" board (~2,000 widgets). Its structure matches the synthesized JTBD docs already reviewed in Dovetail; no additional distinct findings were extracted from it beyond what's reflected above.</li>
+      <li><strong style="color:var(--ink)">Microsoft Loop:</strong> Not accessed in this pass — the task-list/game-plan link wasn't retained in a usable form on this turn. Worth re-sharing directly so this assessment can be slotted into the broader plan correctly.</li>
+      <li><strong style="color:var(--ink)">Attribution caveat:</strong> Dovetail's own metadata names "McMahon, Kenneth M" as the author of the project treated here as Alicia Maxey's — confirmed as correct by the requester, but not independently verified against Dovetail records.</li>
+      <li><strong style="color:var(--ink)">Scope:</strong> rates, thresholds and dollar values were intentionally excluded from the comparison — both studies flag many of these as Unconfirmed, and reconciling them is a pay-engineering task, not a research gap-assessment one.</li>
+    </ul>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap" style="padding-top:0;">
+    <p class="note">Built from Kroger Dovetail projects "Trip Sheet Standardization Project" and "Driver Pay Discovery Q3 2026," and the Mural board "Driver pay JTBD process maps."</p>
+  </div>
+</footer>
+
+</body>
+</html>
